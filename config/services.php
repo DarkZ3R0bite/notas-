@@ -29,6 +29,11 @@ return [
 		'region' => 'us-east-1',
 	],
 
+	'posthog' => [
+		'key'  => env('POSTHOG_KEY'),
+		'host' => env('POSTHOG_HOST', 'https://us.i.posthog.com'),
+	],
+
 	'stripe' => [
 		'model'  => 'App\User',
 		'secret' => '',
