@@ -1,5 +1,6 @@
 <?php namespace App\Providers;
 
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider {
@@ -11,7 +12,29 @@ class AppServiceProvider extends ServiceProvider {
 	 */
 	public function boot()
 	{
-		//
+		$token = config('services.posthog.project_token');
+
+		if ( ! $token)
+		{
+			if ( ! $this->app->environment('production'))
+			{
+				Log::warning('POSTHOG_PROJECT_TOKEN variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once POSTHOG_PROJECT_TOKEN is configured');
+			}
+
+			return;
+		}
+
+		if ( ! class_exists('PostHog\PostHog'))
+		{
+			return;
+		}
+
+		\PostHog\PostHog::init(
+			$token,
+			[
+				'host' => config('services.posthog.host'),
+			]
+		);
 	}
 
 	/**

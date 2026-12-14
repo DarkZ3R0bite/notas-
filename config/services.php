@@ -34,4 +34,9 @@ return [
 		'secret' => '',
 	],
 
+	'posthog' => [
+		'project_token' => env('POSTHOG_PROJECT_TOKEN'),
+		'host'          => env('POSTHOG_HOST', 'https://us.i.posthog.com'),
+	],
+
 ];
