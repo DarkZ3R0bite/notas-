@@ -24,7 +24,37 @@ class Handler extends ExceptionHandler {
 	 */
 	public function report(Exception $e)
 	{
+		$this->reportToPostHog($e);
+
 		return parent::report($e);
+	}
+
+	/**
+	 * Send a reported exception to PostHog error tracking. Never throws.
+	 *
+	 * @param  \Exception  $e
+	 * @return void
+	 */
+	protected function reportToPostHog(Exception $e)
+	{
+		try
+		{
+			if ( ! $this->shouldReport($e) || ! config('services.posthog.project_token') || ! class_exists('PostHog\PostHog'))
+			{
+				return;
+			}
+
+			$distinctId = \Auth::check() ? (string) \Auth::user()->getAuthIdentifier() : null;
+
+			\PostHog\PostHog::captureException($e, $distinctId, [
+				'$current_url' => \Request::fullUrl(),
+				'$request_method' => \Request::method(),
+			]);
+		}
+		catch (\Exception $captureError)
+		{
+			// Error tracking must never break the app's own error handling.
+		}
 	}
 
 	/**
